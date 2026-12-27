@@ -8,7 +8,7 @@ ReichWiFi replaces the stock Wavelan signal display with a complete wireless con
 
 ## Highlights
 
-- **Panel tray icon**: custom SVG states for connected signal levels (0-4), disconnected, scanning/connecting, radio off, hardware off and unavailable. Hovering shows the active SSID, IPv4 address and signal percentage.
+- **Panel tray icon**: custom SVG states for connected signal levels (0-4 arcs), disconnected, scanning/connecting, radio off, hardware off and unavailable. Hovering shows the active SSID, IPv4 address and signal percentage.
 - **Anchored network browser**: left click opens a keyboard-focusable popup beneath the panel; right click opens the native Xfce plugin menu with `Open Wi-Fi Browser`, `Turn Wi-Fi Off/On`, `Rescan`, `About` and the standard `Move` / `Remove` / `Panel` entries.
 - **Networks tab**: connection card (SSID, IPv4, signal, security, disconnect), live network list with signal bars, channel, rate, `SAVED` / `CONNECTED` tags, `CONNECT` / `DISCONNECT` actions and an instant filter.
 - **Profiles tab**: saved Wi-Fi connections with `AUTO: ON/OFF` toggle, connect/disconnect and guarded `FORGET`.
@@ -34,8 +34,8 @@ Standalone browser window (`reichwifi-browser`):
 Runtime (Arch package names):
 
 - `gtk3`, `glib2`, `libnm`
-- `libxfce4panel`, `libxfce4ui` (Xfce 4.20 / libxfce4panel 2.0 ABI)
-- `xfce4-panel`, `NetworkManager`
+- `xfce4-panel` (provides libxfce4panel 2.0 and libxfce4util for Xfce 4.20)
+- `NetworkManager`
 - `hicolor-icon-theme`
 
 Build: `base-devel`, `pkgconf`.
@@ -102,7 +102,7 @@ cd dist && makepkg -si
 
 | Icon | Meaning |
 | --- | --- |
-| Cyan arcs + green dot, 0-4 bars | Connected; number of arcs follows signal strength |
+| Cyan arcs + green dot, 0-4 arcs | Connected; number of active arcs follows signal strength |
 | Cyan arcs + amber dot | Scanning or connecting |
 | Dim arcs + amber dot | Disconnected |
 | Dim arcs + red slash | Wi-Fi radio or hardware disabled |

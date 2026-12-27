@@ -8,8 +8,8 @@ pkgdesc="Native Xfce4 Wi-Fi panel plugin and hacker-style NetworkManager browser
 arch=('x86_64' 'aarch64')
 url="https://github.com/CodyEdwin/xfce4-reichwifi-plugin"
 license=('MIT')
-depends=('gtk3' 'libnm' 'libxfce4panel' 'libxfce4ui' 'glib2' 'hicolor-icon-theme')
-makedepends=('base-devel' 'pkgconf')
+depends=('gtk3' 'libnm' 'xfce4-panel' 'glib2' 'hicolor-icon-theme')
+makedepends=('pkgconf')
 # The project is hosted at https://github.com/CodyEdwin/xfce4-reichwifi-plugin.
 # The release tarball is generated from this repository's own git tag by
 # scripts/package.sh; no AUR or registry upload is configured.
