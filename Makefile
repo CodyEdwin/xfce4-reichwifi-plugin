@@ -76,11 +76,11 @@ reichwifi-browser: $(BROWSER_OBJ) $(CORE_LIB)
 
 $(TEST_BIN): $(TEST_SRCS) src/wifi-model.h src/wifi-security.h
 	@mkdir -p $(@D)
-	$(CC) -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) $(CORE_CFLAGS) $(TEST_SRCS) -o $@ $(CORE_LIBS)
+	$(CC) -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) $(TEST_SRCS) -o $@ $(CORE_LIBS)
 
 $(TEST_ASAN_BIN): $(TEST_SRCS) src/wifi-model.h src/wifi-security.h
 	@mkdir -p $(@D)
-	$(CC) -std=c11 -fPIC -O1 -g $(WARNINGS) $(CPPFLAGS) $(CORE_CFLAGS) \
+	$(CC) -std=c11 -fPIC -O1 -g $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) \
 		-fsanitize=address,undefined -fno-omit-frame-pointer $(TEST_SRCS) -o $@ $(CORE_LIBS)
 
 test: $(TEST_BIN)
