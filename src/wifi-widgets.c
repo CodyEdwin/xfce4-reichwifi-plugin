@@ -8,12 +8,6 @@
 /* Backdrop                                                                  */
 /* ------------------------------------------------------------------------- */
 
-struct _ReichwifiBackdrop {
-    GtkDrawingArea parent_instance;
-};
-
-G_DEFINE_TYPE(ReichwifiBackdrop, reichwifi_backdrop, GTK_TYPE_DRAWING_AREA)
-
 static void
 draw_corner_brackets(cairo_t *cr, double width, double height)
 {
@@ -83,12 +77,10 @@ draw_glow(cairo_t *cr, double cx, double cy, double radius,
     cairo_pattern_destroy(pattern);
 }
 
-static gboolean
-backdrop_draw(GtkWidget *widget, cairo_t *cr)
+void
+reichwifi_backdrop_paint(cairo_t *cr, double width, double height)
 {
-    const double width = gtk_widget_get_allocated_width(widget);
-    const double height = gtk_widget_get_allocated_height(widget);
-
+    cairo_save(cr);
     cairo_set_source_rgb(cr, 7.0 / 255.0, 10.0 / 255.0, 15.0 / 255.0);
     cairo_paint(cr);
 
@@ -104,31 +96,7 @@ backdrop_draw(GtkWidget *widget, cairo_t *cr)
     draw_glow(cr, 0.0, height * 0.96, width * 0.62, 0.21, 0.84, 0.96, 0.07);
     draw_grid(cr, width, height);
     draw_corner_brackets(cr, width, height);
-    return TRUE;
-}
-
-static void
-reichwifi_backdrop_class_init(ReichwifiBackdropClass *klass)
-{
-    GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(klass);
-
-    widget_class->draw = backdrop_draw;
-}
-
-static void
-reichwifi_backdrop_init(ReichwifiBackdrop *self)
-{
-    (void) self;
-}
-
-GtkWidget *
-reichwifi_backdrop_new(void)
-{
-    GtkWidget *area = g_object_new(REICHWIFI_TYPE_BACKDROP, NULL);
-
-    gtk_widget_set_hexpand(area, TRUE);
-    gtk_widget_set_vexpand(area, TRUE);
-    return area;
+    cairo_restore(cr);
 }
 
 /* ------------------------------------------------------------------------- */

@@ -15,11 +15,8 @@ typedef struct {
     XfcePanelPlugin *plugin;
     GtkWidget *button;
     GtkWidget *image;
-    GtkWidget *menu;
-    GtkWidget *menu_open;
     GtkWidget *menu_wifi;
     GtkWidget *menu_scan;
-    GtkWidget *menu_about;
     GtkWidget *popup_window;
     GtkWidget *browser;
     ReichwifiBackend *backend;
@@ -129,6 +126,8 @@ on_popup_hide(GtkWidget *window, gpointer user_data)
     (void) window;
     if (self->browser != NULL)
         reichwifi_browser_dismiss(REICHWIFI_BROWSER(self->browser));
+    gtk_widget_set_has_tooltip(self->button, TRUE);
+    update_ui(self);
 }
 
 static void
@@ -158,6 +157,7 @@ toggle_popup(WifiPlugin *self)
         return;
     }
 
+    gtk_widget_set_has_tooltip(self->button, FALSE);
     reichwifi_browser_refresh(REICHWIFI_BROWSER(self->browser));
     xfce_panel_plugin_popup_window(self->plugin, GTK_WINDOW(self->popup_window),
                                    self->button);
@@ -169,20 +169,6 @@ on_button_clicked(GtkButton *button, gpointer user_data)
 {
     (void) button;
     toggle_popup(user_data);
-}
-
-static gboolean
-on_button_press(GtkWidget *widget, GdkEventButton *event, gpointer user_data)
-{
-    WifiPlugin *self = user_data;
-
-    if (event->type == GDK_BUTTON_PRESS && event->button == 3) {
-        update_ui(self);
-        xfce_panel_plugin_popup_menu(self->plugin, GTK_MENU(self->menu), widget,
-                                     (GdkEvent *) event);
-        return TRUE;
-    }
-    return FALSE;
 }
 
 static void
@@ -215,9 +201,9 @@ on_menu_scan(GtkMenuItem *item, gpointer user_data)
 }
 
 static void
-on_menu_about(GtkMenuItem *item, gpointer user_data)
+on_about(XfcePanelPlugin *plugin, gpointer user_data)
 {
-    (void) item;
+    (void) plugin;
     (void) user_data;
     gtk_show_about_dialog(NULL,
                           "program-name", "ReichWiFi",
@@ -231,12 +217,14 @@ on_menu_about(GtkMenuItem *item, gpointer user_data)
 }
 
 static GtkWidget *
-add_menu_item(GtkWidget *menu, const char *label, GCallback callback, WifiPlugin *self)
+add_menu_item(XfcePanelPlugin *plugin, const char *label, GCallback callback,
+              WifiPlugin *self)
 {
     GtkWidget *item = gtk_menu_item_new_with_label(label);
 
     g_signal_connect(item, "activate", callback, self);
-    gtk_menu_shell_append(GTK_MENU_SHELL(menu), item);
+    xfce_panel_plugin_menu_insert_item(plugin, GTK_MENU_ITEM(item));
+    gtk_widget_show(item);
     return item;
 }
 
@@ -265,10 +253,6 @@ on_free_data(XfcePanelPlugin *plugin, gpointer user_data)
         self->popup_window = NULL;
         self->browser = NULL;
     }
-    if (self->menu != NULL) {
-        gtk_widget_destroy(self->menu);
-        self->menu = NULL;
-    }
     g_clear_object(&self->backend);
     g_free(self);
 }
@@ -291,24 +275,19 @@ wifi_plugin_construct(XfcePanelPlugin *plugin)
     xfce_panel_plugin_add_action_widget(plugin, self->button);
     xfce_panel_plugin_set_small(plugin, TRUE);
 
-    self->menu = gtk_menu_new();
-    self->menu_open = add_menu_item(self->menu, "Open Wi-Fi Browser",
-                                    G_CALLBACK(on_menu_open), self);
+    /* The panel wrapper owns the right-click menu; insert our actions into it. */
+    add_menu_item(plugin, "Open Wi-Fi Browser", G_CALLBACK(on_menu_open), self);
     separator = gtk_separator_menu_item_new();
-    gtk_menu_shell_append(GTK_MENU_SHELL(self->menu), separator);
-    self->menu_wifi = add_menu_item(self->menu, "Turn Wi-Fi Off",
+    xfce_panel_plugin_menu_insert_item(plugin, GTK_MENU_ITEM(separator));
+    gtk_widget_show(separator);
+    self->menu_wifi = add_menu_item(plugin, "Turn Wi-Fi Off",
                                     G_CALLBACK(on_menu_wifi), self);
-    self->menu_scan = add_menu_item(self->menu, "Rescan",
+    self->menu_scan = add_menu_item(plugin, "Rescan",
                                     G_CALLBACK(on_menu_scan), self);
-    separator = gtk_separator_menu_item_new();
-    gtk_menu_shell_append(GTK_MENU_SHELL(self->menu), separator);
-    self->menu_about = add_menu_item(self->menu, "About ReichWiFi",
-                                     G_CALLBACK(on_menu_about), self);
-    gtk_widget_show_all(self->menu);
-    xfce_panel_plugin_register_menu(plugin, GTK_MENU(self->menu));
+    xfce_panel_plugin_menu_show_about(plugin);
+    g_signal_connect(plugin, "about", G_CALLBACK(on_about), self);
 
     g_signal_connect(self->button, "clicked", G_CALLBACK(on_button_clicked), self);
-    g_signal_connect(self->button, "button-press-event", G_CALLBACK(on_button_press), self);
     g_signal_connect(plugin, "size-changed", G_CALLBACK(on_size_changed), self);
     g_signal_connect(plugin, "free-data", G_CALLBACK(on_free_data), self);
     g_signal_connect(self->backend, "changed", G_CALLBACK(on_backend_changed), self);

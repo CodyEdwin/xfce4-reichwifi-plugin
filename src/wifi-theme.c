@@ -6,7 +6,6 @@ static const char *const reichwifi_css_chunks[] = {
     "  font-family: \"JetBrainsMono Nerd Font\", \"JetBrains Mono\", monospace;\n"
     "  font-size: 10pt;\n"
     "  border: 1px solid #223a52;\n"
-    "  background-color: #070a0f;\n"
     "}\n"
     ".rw-topline {\n"
     "  min-height: 2px;\n"
@@ -135,6 +134,15 @@ static const char *const reichwifi_css_chunks[] = {
     ".rw-prompt-error { font-size: 8.2pt; color: #ff6b82; min-height: 14px; }\n"
     "#rw-window { background-color: #070a0f; }\n"
     "#rw-window.rw-window-transparent { background-color: transparent; }\n",
+    "tooltip {\n"
+    "  background-color: #0b121c; border: 1px solid #2a4863; border-radius: 2px;\n"
+    "  padding: 5px 7px;\n"
+    "}\n"
+    "tooltip label {\n"
+    "  color: #dbe9f7;\n"
+    "  font-family: \"JetBrainsMono Nerd Font\", \"JetBrains Mono\", monospace;\n"
+    "  font-size: 8.5pt;\n"
+    "}\n",
     NULL
 };
 

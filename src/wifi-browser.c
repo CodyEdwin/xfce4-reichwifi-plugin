@@ -81,11 +81,11 @@ update_feedback_summary(ReichwifiBrowser *self)
         if (snapshot->scanning) {
             g_string_append(text, "  ·  scanning...");
         } else if (snapshot->last_scan > 0) {
-            gint64 age = g_get_monotonic_time() - snapshot->last_scan;
+            gint64 age = nm_utils_get_timestamp_msec() - snapshot->last_scan;
 
             if (age < 0)
                 age = 0;
-            age /= G_USEC_PER_SEC;
+            age /= 1000;
             if (age < 60)
                 g_string_append_printf(text, "  ·  scan %lds ago", (long) age);
             else if (age < 3600)
@@ -811,12 +811,22 @@ reichwifi_browser_dispose(GObject *object)
     G_OBJECT_CLASS(reichwifi_browser_parent_class)->dispose(object);
 }
 
+static gboolean
+reichwifi_browser_draw(GtkWidget *widget, cairo_t *cr)
+{
+    reichwifi_backdrop_paint(cr, gtk_widget_get_allocated_width(widget),
+                             gtk_widget_get_allocated_height(widget));
+    return GTK_WIDGET_CLASS(reichwifi_browser_parent_class)->draw(widget, cr);
+}
+
 static void
 reichwifi_browser_class_init(ReichwifiBrowserClass *klass)
 {
     GObjectClass *object_class = G_OBJECT_CLASS(klass);
+    GtkWidgetClass *widget_class = GTK_WIDGET_CLASS(klass);
 
     object_class->dispose = reichwifi_browser_dispose;
+    widget_class->draw = reichwifi_browser_draw;
 }
 
 static void
@@ -839,10 +849,8 @@ reichwifi_browser_init(ReichwifiBrowser *self)
     reichwifi_widget_add_class(GTK_WIDGET(self), "rw-browser");
     gtk_widget_set_size_request(GTK_WIDGET(self), 472, -1);
 
-    /* The backdrop is the main child; UI, then prompts, are overlays. */
-    gtk_container_add(GTK_CONTAINER(self), reichwifi_backdrop_new());
-
     self->root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_container_add(GTK_CONTAINER(self), self->root);
     gtk_widget_set_halign(self->root, GTK_ALIGN_FILL);
     gtk_widget_set_valign(self->root, GTK_ALIGN_FILL);
     gtk_widget_set_hexpand(self->root, TRUE);
@@ -966,7 +974,6 @@ reichwifi_browser_init(ReichwifiBrowser *self)
     gtk_box_pack_start(GTK_BOX(footer), self->feedback, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(self->root), footer, FALSE, FALSE, 0);
 
-    gtk_overlay_add_overlay(GTK_OVERLAY(self), self->root);
     gtk_widget_show_all(self->root);
     gtk_stack_set_visible_child_name(GTK_STACK(self->stack), "networks");
     gtk_widget_hide(self->card_spinner);

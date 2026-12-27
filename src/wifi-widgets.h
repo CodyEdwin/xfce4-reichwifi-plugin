@@ -4,10 +4,8 @@
 
 G_BEGIN_DECLS
 
-#define REICHWIFI_TYPE_BACKDROP (reichwifi_backdrop_get_type())
-G_DECLARE_FINAL_TYPE(ReichwifiBackdrop, reichwifi_backdrop, REICHWIFI, BACKDROP,
-                     GtkDrawingArea)
-GtkWidget *reichwifi_backdrop_new(void);
+/* Paints the dark grid/glow backdrop. Used by the browser's draw handler. */
+void reichwifi_backdrop_paint(cairo_t *cr, double width, double height);
 
 #define REICHWIFI_TYPE_SIGNAL_BARS (reichwifi_signal_bars_get_type())
 G_DECLARE_FINAL_TYPE(ReichwifiSignalBars, reichwifi_signal_bars, REICHWIFI,
