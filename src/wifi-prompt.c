@@ -326,9 +326,11 @@ reichwifi_prompt_show(GtkOverlay *overlay, ReichwifiPromptKind kind,
     g_free(desc_text);
 
     if (kind == REICHWIFI_PROMPT_HIDDEN) {
+        GtkWidget *ssid_label = reichwifi_text_label_new("SSID", "rw-field-label");
         GtkWidget *ssid = make_entry("SSID", FALSE, &prompt->ssid_entry);
 
-        gtk_widget_set_margin_top(ssid, 2);
+        gtk_widget_set_margin_top(ssid_label, 2);
+        gtk_box_pack_start(GTK_BOX(card), ssid_label, FALSE, FALSE, 0);
         gtk_box_pack_start(GTK_BOX(card), ssid, FALSE, FALSE, 0);
         if (options != NULL && options->initial_ssid != NULL)
             gtk_entry_set_text(GTK_ENTRY(ssid), options->initial_ssid);
@@ -338,6 +340,10 @@ reichwifi_prompt_show(GtkOverlay *overlay, ReichwifiPromptKind kind,
     if (has_password) {
         GtkWidget *row = make_password_row(prompt, "password");
 
+        if (kind == REICHWIFI_PROMPT_HIDDEN) {
+            GtkWidget *pw_label = reichwifi_text_label_new("PASSWORD", "rw-field-label");
+            gtk_box_pack_start(GTK_BOX(card), pw_label, FALSE, FALSE, 0);
+        }
         g_signal_connect(prompt->show_button, "clicked",
                          G_CALLBACK(on_show_clicked), prompt);
         g_signal_connect(prompt->password_entry, "activate",

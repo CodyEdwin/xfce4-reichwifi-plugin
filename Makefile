@@ -26,6 +26,9 @@ WARNINGS := -Wall -Wextra -Werror -Wpedantic -Wshadow -Wstrict-prototypes \
 	-Wmissing-prototypes -Wold-style-definition -Wpointer-arith -Wcast-align \
 	-Wwrite-strings -Wformat=2 -Wundef -Wvla -Wno-unused-parameter
 ALL_CFLAGS := -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) $(CORE_CFLAGS)
+# libxfce4panel's registration macros are GNU-variadic and not -Wpedantic clean.
+PLUGIN_CFLAGS := -std=c11 -fPIC $(CFLAGS) $(filter-out -Wpedantic,$(WARNINGS)) \
+	$(CPPFLAGS) $(CORE_CFLAGS) $(PANEL_CFLAGS)
 
 CORE_SRCS := \
 	src/wifi-model.c \
@@ -72,7 +75,7 @@ build/app/%.o: src/%.c
 
 build/plugin/%.o: src/%.c
 	@mkdir -p $(@D)
-	$(CC) $(ALL_CFLAGS) $(PANEL_CFLAGS) -c $< -o $@
+	$(CC) $(PLUGIN_CFLAGS) -c $< -o $@
 
 $(CORE_LIB): $(CORE_OBJS)
 	@mkdir -p $(@D)

@@ -460,7 +460,11 @@ empty_options(void)
 static gboolean
 ensure_device(ReichwifiBackend *self)
 {
-    if (self->client == NULL || !nm_client_get_nm_running(self->client)) {
+    if (self->client == NULL) {
+        emit_notice(self, REICHWIFI_NOTICE_INFO, "NetworkManager is still starting.");
+        return FALSE;
+    }
+    if (!nm_client_get_nm_running(self->client)) {
         emit_notice(self, REICHWIFI_NOTICE_ERROR, "NetworkManager is not running.");
         return FALSE;
     }
