@@ -30,6 +30,9 @@ ALL_CFLAGS := -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) $(CORE_CFLAGS)
 CORE_SRCS := \
 	src/wifi-model.c \
 	src/wifi-security.c \
+	src/wifi-connection.c \
+	src/wifi-errors.c \
+	src/wifi-snapshot.c \
 	src/wifi-backend.c \
 	src/wifi-theme.c \
 	src/wifi-widgets.c \
@@ -45,6 +48,13 @@ PLUGIN_OBJ := build/plugin/wifi-plugin.o
 TEST_SRCS := tests/test-model.c src/wifi-model.c src/wifi-security.c
 TEST_BIN := build/test-model
 TEST_ASAN_BIN := build/test-model-asan
+TEST_CONNECTION_SRCS := tests/test-connection.c src/wifi-connection.c \
+	src/wifi-model.c src/wifi-security.c
+TEST_CONNECTION_BIN := build/test-connection
+TEST_CONNECTION_ASAN_BIN := build/test-connection-asan
+TEST_ERRORS_SRCS := tests/test-errors.c src/wifi-errors.c
+TEST_ERRORS_BIN := build/test-errors
+TEST_ERRORS_ASAN_BIN := build/test-errors-asan
 
 ICONS := $(wildcard assets/icons/*.svg)
 
@@ -83,11 +93,33 @@ $(TEST_ASAN_BIN): $(TEST_SRCS) src/wifi-model.h src/wifi-security.h
 	$(CC) -std=c11 -fPIC -O1 -g $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) \
 		-fsanitize=address,undefined -fno-omit-frame-pointer $(TEST_SRCS) -o $@ $(CORE_LIBS)
 
-test: $(TEST_BIN)
-	./$(TEST_BIN)
+$(TEST_CONNECTION_BIN): $(TEST_CONNECTION_SRCS) src/wifi-connection.h src/wifi-model.h src/wifi-security.h
+	@mkdir -p $(@D)
+	$(CC) -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) $(TEST_CONNECTION_SRCS) -o $@ $(CORE_LIBS)
 
-test-asan: $(TEST_ASAN_BIN)
+$(TEST_CONNECTION_ASAN_BIN): $(TEST_CONNECTION_SRCS) src/wifi-connection.h src/wifi-model.h src/wifi-security.h
+	@mkdir -p $(@D)
+	$(CC) -std=c11 -fPIC -O1 -g $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) \
+		-fsanitize=address,undefined -fno-omit-frame-pointer $(TEST_CONNECTION_SRCS) -o $@ $(CORE_LIBS)
+
+$(TEST_ERRORS_BIN): $(TEST_ERRORS_SRCS) src/wifi-errors.h
+	@mkdir -p $(@D)
+	$(CC) -std=c11 -fPIC $(CFLAGS) $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) $(TEST_ERRORS_SRCS) -o $@ $(CORE_LIBS)
+
+$(TEST_ERRORS_ASAN_BIN): $(TEST_ERRORS_SRCS) src/wifi-errors.h
+	@mkdir -p $(@D)
+	$(CC) -std=c11 -fPIC -O1 -g $(WARNINGS) $(CPPFLAGS) -Isrc $(CORE_CFLAGS) \
+		-fsanitize=address,undefined -fno-omit-frame-pointer $(TEST_ERRORS_SRCS) -o $@ $(CORE_LIBS)
+
+test: $(TEST_BIN) $(TEST_CONNECTION_BIN) $(TEST_ERRORS_BIN)
+	./$(TEST_BIN)
+	./$(TEST_CONNECTION_BIN)
+	./$(TEST_ERRORS_BIN)
+
+test-asan: $(TEST_ASAN_BIN) $(TEST_CONNECTION_ASAN_BIN) $(TEST_ERRORS_ASAN_BIN)
 	ASAN_OPTIONS=detect_leaks=1 ./$(TEST_ASAN_BIN)
+	ASAN_OPTIONS=detect_leaks=1 ./$(TEST_CONNECTION_ASAN_BIN)
+	ASAN_OPTIONS=detect_leaks=1 ./$(TEST_ERRORS_ASAN_BIN)
 
 install: all
 	install -d $(DESTDIR)$(PANEL_PLUGIN_DIR) $(DESTDIR)$(PANEL_DESKTOP_DIR) \
