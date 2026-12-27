@@ -1,0 +1,10 @@
+/build/
+/dist/
+/pkg/
+/libreichwifi.so
+/reichwifi-browser
+*.o
+*.a
+*.pkg.tar.*
+*.tar.gz
+*.log

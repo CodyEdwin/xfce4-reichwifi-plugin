@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ReichWiFi
+Comment=Connect to and manage Wi-Fi networks
+Exec=reichwifi-browser
+Icon=reichwifi
+Terminal=false
+Categories=Network;Settings;GTK;
+Keywords=wifi;wireless;network;reichwifi;
+StartupNotify=true

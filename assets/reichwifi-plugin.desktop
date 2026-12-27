@@ -1,0 +1,10 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Encoding=UTF-8
+Name=ReichWiFi
+Comment=Connect to and manage Wi-Fi networks
+Icon=reichwifi-signal-3
+X-XFCE-Module=reichwifi
+X-XFCE-Internal=false
+X-XFCE-API=2.0
+X-XFCE-Unique=false
